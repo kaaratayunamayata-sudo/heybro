@@ -6,7 +6,7 @@ exports.handler=async(e)=>{
   let b;try{b=JSON.parse(e.body||'{}')}catch{return res(400,{error:'bad json'})}
   if(!process.env.ADMIN_PASSWORD||!same(b.password||'',process.env.ADMIN_PASSWORD))return res(401,{error:'unauthorized'});
   const K=process.env.SUPABASE_SERVICE_KEY,U=process.env.SUPABASE_URL+'/rest/v1/responses';
-  const h={apikey:K,Authorization:'Bearer '+K};
+  const h={apikey:K,...(K.startsWith('eyJ')?{Authorization:'Bearer '+K}:{})};
   if(b.action==='list'){
     const r=await fetch(U+'?select=*&order=id.desc&limit=10000',{headers:h});
     return r.ok?res(200,{rows:await r.json()}):res(502,{error:'db'});
